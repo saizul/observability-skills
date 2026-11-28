@@ -1,0 +1,27 @@
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "node",
+        "file": "/etc/prometheus/rules/node.yml",
+        "interval": 60,
+        "rules": [
+          {
+            "type": "alerting",
+            "name": "NodeDown",
+            "query": "up{job=\"node\"} == 0",
+            "duration": 0,
+            "labels": {"severity": "critical"},
+            "annotations": {"summary": "Node {{ $labels.instance }} is down"}
+          },
+          {
+            "type": "recording",
+            "name": "instance:node_cpu:ratio",
+            "query": "1 - avg without (cpu, mode) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+2026-11-20 14:10:00,123 INFO worker started pid=4411
+2026-11-20 14:10:05,456 ERROR Failed to process job 8812
+Traceback (most recent call last):
+  File "/app/worker.py", line 42, in run
+    process(job)
+  File "/app/worker.py", line 77, in process
+    raise ValueError("missing field 'sku'")
+ValueError: missing field 'sku'
+2026-11-20 14:11:05,456 ERROR Failed to process job 9120
+Traceback (most recent call last):
+  File "/app/worker.py", line 42, in run
+    process(job)
+ValueError: missing field 'price'
+2026-11-20 14:12:00,000 WARNING retrying connection to db (attempt 3)
+2026-11-20 14:12:30,000 CRITICAL out of memory, shutting down

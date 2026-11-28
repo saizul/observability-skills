@@ -1,0 +1,7 @@
+# Checkout outage, times in UTC
+2026-11-20 14:03 UTC [start] Deploy v2.31 of checkout-api reaches 100% of pods
+2026-11-20 14:09 UTC [detected] CheckoutErrorBudgetBurn (critical) fires
+2026-11-20 14:12 UTC [ack] On-call engineer acknowledges the page
+2026-11-20 14:20 UTC Incident channel opened, status page set to "investigating"
+2026-11-20 14:31 UTC [mitigated] Rolled back to v2.30; error rate back under 0.1%
+2026-11-20 15:10 UTC [resolved] Error rate normal for 30 minutes, incident closed

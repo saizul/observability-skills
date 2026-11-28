@@ -1,0 +1,58 @@
+extensions:
+  health_check:
+    endpoint: ${env:MY_POD_IP}:13133
+  pprof:
+    endpoint: localhost:1777
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:MY_POD_IP}:4317
+      http:
+        endpoint: ${env:MY_POD_IP}:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: errors
+        type: status_code
+        status_code: {status_codes: [ERROR]}
+  batch:
+    send_batch_size: 8192
+    timeout: 5s
+
+connectors:
+  spanmetrics: {}
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo.example.com:4317
+    tls:
+      ca_file: /etc/otel/ca.pem
+    headers:
+      authorization: "Bearer ${env:TEMPO_TOKEN}"
+  prometheusremotewrite:
+    endpoint: https://mimir.example.com/api/v1/push
+    headers:
+      X-Scope-OrgID: platform
+
+service:
+  extensions: [health_check, pprof]
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, tail_sampling, batch]
+      exporters: [otlp/tempo, spanmetrics]
+    metrics:
+      receivers: [otlp, spanmetrics]
+      processors: [memory_limiter, batch]
+      exporters: [prometheusremotewrite]

@@ -1,0 +1,49 @@
+# Uptime plan: one entry per check. Lint: uptime_plan.py lint uptime-plan.yaml
+exporter_address: blackbox-exporter:9115   # used in generated scrape configs
+defaults:
+  interval: 60s
+  timeout: 10s
+  regions: [eu-west, us-east, ap-south]
+  alert_after: 3          # consecutive failed probes before alerting
+  owner: platform-oncall
+checks:
+  - name: homepage
+    url: https://www.example.com/
+    keyword: "Sign in"    # text only the healthy page contains
+    tls_expiry_days: 14
+    slo: 99.9
+    runbook: https://example.com/runbooks/homepage
+  - name: api-health
+    url: https://api.example.com/healthz
+    expect_status: [200]
+    keyword: '"status":"ok"'
+    tls_expiry_days: 14
+    severity: critical
+    runbook: https://example.com/runbooks/api
+  - name: http-redirect
+    url: http://www.example.com/
+    expect_redirect: true
+    expect_status: [301, 308]
+    keyword: ""           # redirects have no body to check
+    expect_body: none
+    severity: warning
+    runbook: https://example.com/runbooks/homepage
+  - name: smtp-submission
+    type: tcp
+    target: mail.example.com:587
+    severity: warning
+    runbook: https://example.com/runbooks/mail
+  - name: dns-www
+    type: dns
+    query_name: www.example.com
+    query_type: A
+    resolver: 1.1.1.1:53
+    severity: warning
+    runbook: https://example.com/runbooks/dns
+  - name: admin-internal
+    url: https://10.0.0.15/health
+    regions: [private-dc1, private-dc2]   # private probes inside the network
+    keyword: ok
+    tls_expiry_days: 14
+    severity: warning
+    runbook: https://example.com/runbooks/admin

@@ -1,0 +1,5 @@
+time,event,tag
+2026-11-20T14:09:00+06:00,Alert fired,detected
+2026-11-20T14:03:00+06:00,Bad config pushed,start
+2026-11-20T14:40:00+06:00,Config reverted,mitigated
+2026-11-20T14:55:00+06:00,All queues drained,resolved

@@ -1,0 +1,51 @@
+extensions:
+  zpages: {}
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+  jaeger:
+    protocols:
+      thrift_http: {}
+
+processors:
+  batch: {}
+  memory_limiter:
+    limit_mib: 1500
+  filter/drop-health:
+    traces:
+      span:
+        - 'attributes["http.route"] == "/healthz"'
+
+connectors:
+  spanmetrics: {}
+
+exporters:
+  logging:
+    verbosity: detailed
+  debug:
+    verbosity: detailed
+  otlphttp/vendor:
+    endpoint: https://otlp.vendor.example.com
+    headers:
+      x-api-key: NOT-A-REAL-KEY-test-fixture-value
+    retry_on_failure:
+      enabled: false
+  otlp/remote:
+    endpoint: collector.example.net:4317
+    tls:
+      insecure: true
+      insecure_skip_verify: true
+
+service:
+  extensions: [zpages, health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch, memory_limiter, filter/drop-health]
+      exporters: [otlphttp/vendor, otlp/remote, spanmetrics, debug]
+    logs:
+      receivers: [otlp]
+      exporters: [logging, otlp/missing]

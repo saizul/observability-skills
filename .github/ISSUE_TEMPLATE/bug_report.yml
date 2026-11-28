@@ -1,0 +1,46 @@
+name: Bug report
+description: A script crashed, reported a wrong finding, or a skill gave wrong or unsafe advice
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste secrets, API tokens, real log lines with customer data or internal hostnames.**
+        Reduce the input (rule, dashboard panel, config block, log lines) to what reproduces the problem and replace values with fakes.
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options:
+        - prometheus-alert-rules
+        - promql-helper
+        - slo-error-budget
+        - grafana-dashboard-audit
+        - log-error-clustering
+        - incident-postmortem
+        - uptime-synthetic-checks
+        - otel-collector-review
+        - validator / repository tooling
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The command you ran, its output, and (for wrong findings) a minimal redacted input file.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Prometheus 3.1, Grafana 11.4, otelcol-contrib 0.115, Python 3.12, Claude Code / Codex CLI"
+    validations:
+      required: true

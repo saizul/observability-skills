@@ -1,0 +1,22 @@
+# One expression per block; blank lines separate expressions.
+sum by (job) (rate(http_requests_total[5m]))
+
+histogram_quantile(0.99, sum by (job) (rate(http_request_duration_seconds_bucket[5m])))
+
+histogram_quantile(0.95, http_request_duration_seconds_bucket)
+
+rate(sum(http_requests_total)[5m:])
+
+sum(http_requests_total{job=~"api"})
+
+sum by (job) (rate(http_errors_total[5m]))
+  /
+sum by (job, instance) (rate(http_requests_total[5m]))
+
+histogram_quantlie(0.9, sum by (le) (rate(x_bucket[5m])))
+
+rate(node_memory_MemAvailable_bytes[1m])
+
+max_over_time(rate(http_requests_total[5m])[30d:1m])
+
+sum(rate(http_requests_total{path=~".*"}[30s]))

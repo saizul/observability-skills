@@ -1,0 +1,25 @@
+{
+  "name": "observability-skills",
+  "displayName": "Observability Skills",
+  "version": "0.1.0",
+  "description": "Agent Skills for monitoring and observability: Prometheus alert rules and PromQL, SLO error budgets and burn-rate alerts, Grafana dashboard audits, log error clustering, incident postmortems, uptime/synthetic checks and OpenTelemetry Collector config review.",
+  "author": {
+    "name": "Saizul Amin",
+    "url": "https://github.com/saizul"
+  },
+  "homepage": "https://github.com/saizul/observability-skills",
+  "repository": "https://github.com/saizul/observability-skills",
+  "license": "MIT",
+  "keywords": [
+    "observability",
+    "monitoring",
+    "prometheus",
+    "promql",
+    "grafana",
+    "slo",
+    "error-budget",
+    "opentelemetry",
+    "logs",
+    "sre"
+  ]
+}

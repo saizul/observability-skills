@@ -1,0 +1,43 @@
+# Good rules: every alert has for, severity, summary, description and a runbook.
+groups:
+  - name: checkout-api
+    interval: 30s
+    rules:
+      - record: job:http_requests:rate5m
+        expr: sum by (job) (rate(http_requests_total[5m]))
+      - record: job:http_errors:ratio_rate5m
+        expr: |
+          sum by (job) (rate(http_requests_total{code=~"5.."}[5m]))
+            /
+          sum by (job) (rate(http_requests_total[5m]))
+      - alert: CheckoutHighErrorRate
+        expr: job:http_errors:ratio_rate5m{job="checkout"} > 0.05
+        for: 10m
+        labels:
+          severity: critical
+          team: payments
+        annotations:
+          summary: "Checkout 5xx ratio above 5% on {{ $labels.job }}"
+          description: >
+            {{ $value | humanizePercentage }} of checkout requests fail.
+            Customers cannot pay.
+          runbook_url: https://example.com/runbooks/checkout#high-error-rate
+      - alert: CheckoutTargetMissing
+        expr: absent(up{job="checkout"})
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: No checkout targets are scraped
+          description: Prometheus has no up series for job checkout.
+          runbook_url: https://example.com/runbooks/checkout#missing
+  - name: meta
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: Always firing; proves the alerting pipeline works
+          description: Route to a dead man's switch service.
+          runbook_url: https://example.com/runbooks/watchdog

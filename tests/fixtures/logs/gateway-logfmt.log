@@ -1,0 +1,4 @@
+time=2026-11-20T14:20:00Z level=info msg="GET /api/orders" status=200 duration=12ms
+time=2026-11-20T14:20:01Z level=error msg="auth failed" Authorization="Bearer abcdefghijklmnopqrstuvwx" client=203.0.113.9
+time=2026-11-20T14:20:02Z level=error msg="auth failed" client=203.0.113.44
+time=2026-11-20T14:20:03Z level=error msg="rate limit exceeded for key 7d3f9a0b2c" client=198.51.100.7

@@ -1,0 +1,20 @@
+checks:
+  - name: shop
+    url: http://shop.example.com/
+    interval: 30s
+    timeout: 30s
+    regions: [eu-west]
+  - name: shop
+    url: https://shop.example.com/cart
+    method: POST
+    interval: 10m
+    alert_after: 3
+    slo: 99.95
+    regions: [eu-west, us-east]
+  - name: grafana
+    url: https://grafana.internal/api/health
+    regions: [us-east, eu-west]
+    keyword: database
+  - name: dns
+    type: carrier-pigeon
+    target: example.com

@@ -1,0 +1,76 @@
+# Production baseline for an OpenTelemetry Collector gateway (otelcol-contrib).
+# Lint: otelcol_lint.py collector-gateway.yaml   Validate: otelcol-contrib validate --config=...
+# Secrets come from the environment (Kubernetes Secret -> env), never from this file.
+extensions:
+  health_check:
+    endpoint: ${env:MY_POD_IP}:13133
+  pprof:
+    endpoint: localhost:1777
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:MY_POD_IP}:4317
+      http:
+        endpoint: ${env:MY_POD_IP}:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  k8sattributes:
+    extract:
+      metadata: [k8s.namespace.name, k8s.deployment.name, k8s.pod.name, k8s.node.name]
+  resourcedetection:
+    detectors: [env, system]
+  filter/drop-health:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["url.path"] == "/healthz"'
+  batch:
+    send_batch_size: 8192
+    timeout: 5s
+
+connectors:
+  spanmetrics:
+    histogram:
+      explicit:
+        buckets: [5ms, 25ms, 100ms, 250ms, 500ms, 1s, 2.5s, 5s]
+
+exporters:
+  otlp/traces:
+    endpoint: ${env:TRACES_ENDPOINT}
+    headers:
+      authorization: "Bearer ${env:TRACES_TOKEN}"
+    sending_queue:
+      queue_size: 5000
+    retry_on_failure:
+      max_elapsed_time: 300s
+  prometheusremotewrite:
+    endpoint: ${env:METRICS_REMOTE_WRITE_URL}
+    resource_to_telemetry_conversion:
+      enabled: true
+  otlphttp/logs:
+    endpoint: ${env:LOGS_OTLP_ENDPOINT}
+
+service:
+  extensions: [health_check, pprof]
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, k8sattributes, resourcedetection, filter/drop-health, batch]
+      exporters: [otlp/traces, spanmetrics]
+    metrics:
+      receivers: [otlp, spanmetrics]
+      processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+      exporters: [prometheusremotewrite]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+      exporters: [otlphttp/logs]

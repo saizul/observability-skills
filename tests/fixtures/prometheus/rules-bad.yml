@@ -1,0 +1,39 @@
+groups:
+  - name: api
+    rules:
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[30s]))) > 1
+        labels:
+          severity: critical
+          value: "{{ $value }}"
+        annotations:
+          summary: p99 latency high
+      - alert: ErrorsPerUser
+        expr: sum by (user_id) (rate(http_requests_total{code=~"5.."}[5m]))
+        for: 5m
+        labels:
+          severity: urgent
+      - alert: Disk Full
+        expr: node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.1
+        for: 10
+      - alert: QueueGrowing
+        expr: rate(queue_depth[5m]) > 0
+        for: 15s
+        labels:
+          severity: warning
+          customer: "{{ $labels.customer_id }}"
+        annotations:
+          summary: queue growing
+      - alert: SpikyCPU
+        expr: irate(node_cpu_seconds_total{mode!="idle"}[5m]) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: cpu
+          runbook_url: https://example.com/runbooks/cpu
+      - record: http_requests_rate
+        expr: sum(rate(http_requests_total[5m])
+        for: 5m
+  - name: api
+    rules: []

@@ -1,0 +1,46 @@
+{
+  "dashboard": {
+    "title": "API (old)",
+    "schemaVersion": 27,
+    "refresh": "5s",
+    "templating": {
+      "list": [
+        {"name": "instance", "type": "query", "datasource": "Prometheus", "query": "label_values(up, instance)", "includeAll": true, "refresh": 2},
+        {"name": "unused_env", "type": "custom", "query": "prod,staging"}
+      ]
+    },
+    "panels": [
+      {
+        "id": 1,
+        "type": "graph",
+        "title": "Requests",
+        "datasource": "Prometheus",
+        "targets": [{"refId": "A", "expr": "sum(http_requests_total{instance=~\"$instance\"})"}]
+      },
+      {
+        "id": 1,
+        "type": "singlestat",
+        "title": "",
+        "datasource": {"type": "prometheus", "uid": "P1809F7CD0C75ACF3"},
+        "targets": [{"refId": "A", "expr": "sum(rate(http_requests_total{cluster=\"$cluster\"}[1m]))"}]
+      },
+      {
+        "id": 3,
+        "type": "row",
+        "title": "Details",
+        "collapsed": true,
+        "panels": [
+          {
+            "id": 4,
+            "type": "timeseries",
+            "title": "Latency",
+            "datasource": {"type": "prometheus", "uid": "P1809F7CD0C75ACF3"},
+            "targets": [{"refId": "A", "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))"}]
+          },
+          {"id": 5, "type": "grafana-piechart-panel", "title": "Codes", "targets": []}
+        ]
+      }
+    ]
+  },
+  "meta": {"slug": "api-old"}
+}

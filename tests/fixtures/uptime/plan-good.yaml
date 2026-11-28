@@ -1,0 +1,29 @@
+defaults:
+  interval: 60s
+  timeout: 10s
+  regions: [eu-west, us-east, ap-south]
+  alert_after: 3
+  owner: platform
+checks:
+  - name: homepage
+    url: https://www.example.com/
+    keyword: "Sign in"
+    tls_expiry_days: 14
+    slo: 99.9
+    runbook: https://example.com/runbooks/homepage
+  - name: api-health
+    url: https://api.example.com/healthz
+    expect_status: [200]
+    keyword: '"status":"ok"'
+    tls_expiry_days: 21
+    runbook: https://example.com/runbooks/api
+  - name: smtp
+    type: tcp
+    target: mail.example.com:587
+    runbook: https://example.com/runbooks/mail
+  - name: internal-admin
+    url: https://10.0.0.15/health
+    regions: [private-dc1, private-dc2]
+    keyword: ok
+    tls_expiry_days: 14
+    runbook: https://example.com/runbooks/admin

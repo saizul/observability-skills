@@ -1,0 +1,9 @@
+{"time":"2026-11-20T14:03:01Z","level":"info","msg":"request completed","path":"/health","status":200}
+{"time":"2026-11-20T14:03:02Z","level":"error","msg":"payment failed for order 1042: card declined","user":"alice@example.com"}
+{"time":"2026-11-20T14:03:05Z","level":"error","msg":"payment failed for order 1077: card declined"}
+{"time":"2026-11-20T14:04:11Z","level":"error","msg":"payment failed for order 2210: card declined"}
+{"time":"2026-11-20T14:05:00Z","level":"warn","msg":"slow query took 1532ms","table":"orders"}
+{"time":"2026-11-20T14:05:30Z","level":"error","msg":"upstream 10.0.3.17:8443 timed out after 30s","request_id":"7f9c2a1e-4b3d-4c8e-9a1f-2b6d8e0c1a55"}
+{"time":"2026-11-20T14:06:30Z","level":"error","msg":"upstream 10.0.3.21:8443 timed out after 30s","request_id":"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"}
+{"ts":1795183600.5,"level":50,"msg":"login failed token=fake-test-value-123 for user 991"}
+not json at all but contains ERROR in plain text

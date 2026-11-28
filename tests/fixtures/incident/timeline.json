@@ -1,0 +1,10 @@
+{
+  "incident": {"title": "Search latency over 2s", "severity": "SEV2", "owner": "search team"},
+  "events": [
+    {"time": "2026-11-20T09:00:00Z", "event": "Index rebuild starts", "tag": "start"},
+    {"time": "2026-11-20T09:25:00Z", "event": "Customer reports slow search", "tag": "reported"},
+    {"time": "2026-11-20T09:27:00Z", "event": "On-call engaged", "tag": "engaged"},
+    {"time": "2026-11-20T10:45:00Z", "event": "Rebuild paused", "tag": "mitigated"},
+    {"time": "2026-11-20T11:00:00Z", "event": "Latency normal", "tag": "fixed"}
+  ]
+}

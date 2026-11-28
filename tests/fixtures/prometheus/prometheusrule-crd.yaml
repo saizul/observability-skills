@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: checkout
+  namespace: monitoring
+spec:
+  groups:
+    - name: checkout.rules
+      rules:
+        - alert: CheckoutPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="checkout"}[15m]) > 3
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.pod }} restarts often"
