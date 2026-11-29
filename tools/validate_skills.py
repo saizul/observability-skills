@@ -3,6 +3,8 @@
 
 Checks:
   * SKILL.md exists and starts with YAML frontmatter
+  * frontmatter scalars parse the same in real YAML parsers (plain values without
+    ': ' or ' #', no leading indicator characters, balanced quotes)
   * name: 1-64 chars, lowercase letters/digits/single hyphens, equals the folder name
   * description: 1-1024 chars, says when to use the skill ("Use when ...")
   * only known frontmatter keys (Agent Skills spec + common Claude Code keys)
@@ -87,14 +89,53 @@ def parse_frontmatter(text: str) -> tuple[dict, str, list[str]]:
             while i < len(lines) and lines[i].startswith("  "):
                 nm = re.match(r"^\s+([A-Za-z0-9_.-]+):\s*(.*)$", lines[i])
                 if nm:
+                    problem = yaml_scalar_problem(f"{key}.{nm.group(1)}", nm.group(2).strip())
+                    if problem:
+                        errors.append(problem)
                     nested[nm.group(1)] = _unquote(nm.group(2).strip())
                 else:
                     errors.append(f"cannot parse nested line: {lines[i]!r}")
                 i += 1
             data[key] = nested
         else:
+            problem = yaml_scalar_problem(key, value)
+            if problem:
+                errors.append(problem)
             data[key] = _unquote(value)
     return data, body, errors
+
+
+# Characters that start a non-plain YAML node when they open a value.
+YAML_INDICATORS = set("[]{}*&!%@`|>")
+
+
+def yaml_scalar_problem(key: str, value: str) -> str | None:
+    """Return why ``value`` would not round-trip through a real YAML parser, or None.
+
+    The validator's own parser is lenient, but Claude Code, Codex and other agents load
+    frontmatter with a full YAML parser. A plain (unquoted) scalar containing ': ' is read
+    as a nested mapping (a parse error), ' #' silently starts a comment that truncates
+    the value, and a leading indicator character changes the node type.
+    """
+    if not value:
+        return None
+    if value[0] in "\"'":
+        quote = value[0]
+        if len(value) < 2 or value[-1] != quote:
+            return f"'{key}' starts with {quote} but does not end with it; close the quote"
+        inner = value[1:-1]
+        if quote == '"' and re.search(r'(?<!\\)"', inner):
+            return f"'{key}' has an unescaped double quote inside a double-quoted value"
+        if quote == "'" and "'" in inner.replace("''", ""):
+            return f"'{key}' has an unescaped single quote inside a single-quoted value (use '')"
+        return None
+    if re.search(r":(\s|$)", value):
+        return f"'{key}' is a plain YAML scalar containing ': ' (read as a mapping); quote the value or rephrase"
+    if " #" in value or "\t#" in value:
+        return f"'{key}' is a plain YAML scalar containing ' #' (read as a comment); quote the value or rephrase"
+    if value[0] in YAML_INDICATORS or value.startswith(("- ", "? ")):
+        return f"'{key}' starts with YAML indicator {value[0]!r}; quote the value"
+    return None
 
 
 def _unquote(value: str) -> str:

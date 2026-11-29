@@ -224,3 +224,52 @@ def test_cli(tmp_path):
         check=False,
     )
     assert missing.returncode == 2
+
+
+DESC_LINE = "description: Demo checks. Use when testing the validator."
+
+
+@pytest.mark.parametrize(
+    ("value", "fragment"),
+    [
+        ("Lint plans: find risky changes. Use when x.", "': '"),
+        ("Checks #!/bin/sh and C# files. Use when x.", "' #'"),
+        ("Ends with a colon. Use when x:", "': '"),
+        ("[draft] demo. Use when x.", "indicator"),
+        ("*bold* demo. Use when x.", "indicator"),
+        ('"Unclosed quote. Use when x.', "does not end"),
+        ('"Say "hi". Use when x."', "unescaped double quote"),
+        ("'It's here. Use when x.'", "unescaped single quote"),
+    ],
+)
+def test_frontmatter_yaml_pitfalls_rejected(tmp_path, value, fragment):
+    md = GOOD_SKILL.replace(DESC_LINE, f"description: {value}")
+    problems = v.validate(make_repo(tmp_path, md))
+    assert any("'description'" in p and fragment in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        '"Lint plans: find risky changes. Use when x."',
+        "'Checks #!/bin/sh and C# files. Use when x.'",
+        "'It''s quoted correctly. Use when x.'",
+        '"Escaped \\"quote\\" inside. Use when x."',
+        "Times like 10:30 and C#-style names are fine. Use when x.",
+    ],
+)
+def test_frontmatter_safe_scalars_accepted(tmp_path, value):
+    md = GOOD_SKILL.replace(DESC_LINE, f"description: {value}")
+    assert v.validate(make_repo(tmp_path, md)) == []
+
+
+def test_nested_metadata_value_checked(tmp_path):
+    md = GOOD_SKILL.replace("  author: Test", "  author: Team: infra")
+    problems = v.validate(make_repo(tmp_path, md))
+    assert any("'metadata.author'" in p for p in problems), problems
+
+
+def test_real_skills_frontmatter_is_yaml_safe():
+    for skill_md in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        _, _, errors = v.parse_frontmatter(skill_md.read_text(encoding="utf-8"))
+        assert errors == [], (skill_md, errors)
